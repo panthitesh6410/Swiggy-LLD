@@ -1,0 +1,86 @@
+Swiggy is an online food ordering platform that lets customers order food of choice
+from a wide range of restaurants.
+
+POV: Customer
+
+
+Functional Requirements:
+1. User can search for restaurants in their area.
+2. User can search for dishes from the menu of a restaurant.
+3. user can create a cart and add items from only 1 restaurant at a time.
+5. User can place orders and make payments through the app.
+6. User can view history of orders placed and their status.
+7. User can track status of their current order.
+
+Non-Functional Requirements:
+1. Scalability: The system should be able to handle a large number of users and orders simultaneously without performance degradation.
+2. Availability: The system should be available 24/7 to allow users to place orders at any time.
+3. Lets users rate and review restaurants and dishes.
+
+Assumptions:
+1. One customer has one address (one-to-one relationship between customer and address).
+2. One Cart/Order can have items from only one restaurant (one-to-many relationship between restaurant and order).
+3. One restaurant can have multiple dishes (one-to-many relationship between restaurant and dish).
+4. If order is placed it means payment is successful and agent is assigned. (one-to-one relationship between order and delivery agent).
+
+Entities/Classes:
+1. Customer: String customerId(UUID), String name, String phoneNumber, Address address
+2. Address: String flatNumber, String street, String city, String state, String landmark, String pinCode, String country
+3. Restaurant: String restaurantId(UUID), String restaurantName, Address restaurantAddress, String phoneNumber, Menu menu
+4. Menu: List<Dish> dishes
+5. Dish: String dishName, String description, double price, FoodType foodType (VEG, NON_VEG, VEGAN)
+6. Order: String orderId(UUID), Customer customer, Restaurant restaurant, List<Dished>, double totalAmount, DeliveryAgent agent, OrderStatus orderStatus(PLACED, DELIVERED, CANCELLED), Timestamp orderTime, PaymentStatus paymentStatus(SUCCESS, FAILED)
+7. DeliveryAgent: String agentId(UUID), String name, String phoneNumber, AgentStatus agentStatus(AVAILABLE, UNAVAILABLE)
+8. FoodType: Enum (VEG, NON_VEG, VEGAN)
+9. OrderStatus: Enum (PLACED, DELIVERED, CANCELLED)
+10. AgentStatus: Enum (AVAILABLE, UNAVAILABLE)
+12. PaymentStatus: Enum (SUCCESS, FAILED)
+
+13. IPricingStrategy: double calculatePrice(Order order)
+14. DefaultPricingStrategy: implements IPricingStrategy
+15. DiscountPricingStrategy: implements IPricingStrategy
+16. OrderManager: Map<String, Order> ordersById, Map<String, List<String>> customerOrderHistory
+    - void placeOrder(Order order)
+    - updateOrderStatus(String orderId, OrderStatus status)
+    - List<Order> getOrderHistory(Customer customer)
+    - void trackOrder(String orderId)
+    - List<Order> getOrderHistory(Customer customer)
+17. PaymentManager:
+    - boolean processPayment(Order order)
+18. DeliveryManager: Map<String, DeliveryAgent> deliveryAgentsById
+    - void assignDeliveryAgent(Order order)
+    - void updateAgentStatus(String agentId, AgentStatus status)
+19. IDeliveryAssignmentStrategy:
+    - DeliveryAgent assignAgent(Order order)
+20. NearestAgentAssignmentStrategy: implements IDeliveryAssignmentStrategy
+21. DefaultAssignmentStrategy: implements IDeliveryAssignmentStrategy
+22. CustomerManager: Map<String, Customer> customersById
+    - void registerCustomer(Customer customer)
+    - Customer getCustomer(String customerId)
+23. Cart: String cartId(UUID), Customer customer, Restaurant restaurant, List<Dish> items, double totalAmount, Timestamp createdTime
+    - void addItem(Dish dish)
+    - void removeItem(Dish dish)
+    - double calculateTotal()
+24. RestaurantManager: Map<String, Restaurant> restaurantsById
+    - void addRestaurant(Restaurant restaurant)
+    - Restaurant getRestaurant(String restaurantId)
+25. CartManager: Map<String, Cart> cartsById, Map<String, List<String>> customerByCart
+    - void createCart(Customer customer, Restaurant restaurant)
+    - Cart getCart(String cartId)
+    - void addItemToCart(String cartId, Dish dish)
+    - void removeItemFromCart(String cartId, Dish dish)
+    - double calculateCartTotal(String cartId)
+26. SwiggyAppplication:
+    - OrderManager orderManager
+    - PaymentManager paymentManager
+    - DeliveryManager deliveryManager
+    - IPricingStrategy pricingStrategy
+    - IDeliveryAssignmentStrategy assignmentStrategy
+
+
+Flow:
+Customer->Search Restaurants->View Menu->Add to Cart->Place Order->Make Payment->Order Confirmation->Track Order
+
+Future Requirements:
+1. Multiple carts/orders for a customer
+2. multiple addresses for a customer
